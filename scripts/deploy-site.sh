@@ -42,5 +42,5 @@ echo "Deploying site/ to Cloudflare Workers…"
 wrangler deploy
 
 echo
-echo "Published. The workers.dev URL is printed above."
-echo "Custom domains can be attached later in the Cloudflare dashboard."
+echo "Published."
+echo "Site: https://tailremote-desktop.helix-ai.app"

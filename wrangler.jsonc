@@ -3,6 +3,12 @@
   "compatibility_date": "2026-12-19",
   "workers_dev": true,
   "preview_urls": false,
+  "routes": [
+    {
+      "pattern": "tailremote-desktop.helix-ai.app",
+      "custom_domain": true
+    }
+  ],
   "assets": {
     "directory": "./site",
     "not_found_handling": "404-page",

@@ -88,7 +88,7 @@ No CI/CD. Publish from this machine with one command:
 npm run site:deploy
 ```
 
-The first run opens a browser if Wrangler is not signed in to Cloudflare. After that, the same command uploads `site/` and prints the `*.workers.dev` URL.
+The first run opens a browser if Wrangler is not signed in to Cloudflare. After that, the same command uploads `site/` and publishes https://tailremote-desktop.helix-ai.app.
 
 Local preview:
 
