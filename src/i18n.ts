@@ -19,8 +19,8 @@ const zh = {
   recent: "最近连接",
   sessionOpening: "会话窗口已打开，正在加载被控端网站。",
   captureActive:
-    "已拦截本机输入法快捷键（Ctrl+Space、CapsLock 等）并发送到被控端。本地退出：{release}。开关捕获：{toggle}。",
-  captureIdle: "按键捕获未开启。会话窗口在前台时才会拦截输入法快捷键。",
+    "已拦截本机输入法和浏览器快捷键（Ctrl+Space、CapsLock、Ctrl+W、Esc 等）并发送到被控端。本地退出：{release}。开关捕获：{toggle}。",
+  captureIdle: "按键捕获未开启。会话窗口在前台时才会拦截被系统或浏览器抢走的快捷键。",
   lang: "语言",
   langSystem: "跟随系统",
   langZh: "中文",
@@ -43,8 +43,10 @@ const zh = {
   fullscreen_failed: "无法切换全屏。",
   ax_permission:
     "需要辅助功能权限才能拦截输入法快捷键。请到系统设置 → 隐私与安全性 → 辅助功能中允许 TailRemote Desktop，然后完全退出并重新打开应用。",
-  capture_windows: "Windows 按键捕获尚未实现。",
-  capture_linux: "Linux 按键捕获尚未实现。",
+  capture_windows:
+    "无法安装 Windows 键盘钩子。请确认没有安全软件拦截低级键盘钩子，然后重新打开会话。",
+  capture_linux:
+    "无法安装 Linux 按键捕获。X11 会抓取被系统抢走的快捷键；Wayland 只能拦截会话窗口内还能看到的按键。",
   shortcut_invalid: "这个快捷键无法使用。",
   shortcut_need_mod: "请至少加上 Ctrl、Alt 或 Command。",
   shortcut_conflict: "这个组合已用于退出捕获，请换一个。",
@@ -70,9 +72,9 @@ const en: { [K in keyof typeof zh]: string } = {
   recent: "Recent connections",
   sessionOpening: "Session window is open and loading the host site.",
   captureActive:
-    "Local IME shortcuts (Ctrl+Space, CapsLock, and similar) are sent to the host. Release locally with {release}. Toggle capture with {toggle}.",
+    "Local IME and browser shortcuts (Ctrl+Space, CapsLock, Ctrl+W, Esc, and similar) are sent to the host. Release locally with {release}. Toggle capture with {toggle}.",
   captureIdle:
-    "Key capture is off. IME shortcuts are intercepted only while the session window is in front.",
+    "Key capture is off. Shortcuts the OS or browser would steal are intercepted only while the session window is in front.",
   lang: "Language",
   langSystem: "Follow system",
   langZh: "中文",
@@ -96,8 +98,10 @@ const en: { [K in keyof typeof zh]: string } = {
   fullscreen_failed: "Could not change fullscreen.",
   ax_permission:
     "Accessibility permission is required to intercept IME shortcuts. In System Settings → Privacy & Security → Accessibility, allow TailRemote Desktop, then fully quit and reopen the app.",
-  capture_windows: "Windows keyboard capture is not implemented yet.",
-  capture_linux: "Linux keyboard capture is not implemented yet.",
+  capture_windows:
+    "Could not install the Windows keyboard hook. Check that security software is not blocking low-level keyboard hooks, then reopen the session.",
+  capture_linux:
+    "Could not install Linux key capture. On X11, stolen shortcuts are grabbed; on Wayland only keys still visible to the session window can be intercepted.",
   shortcut_invalid: "That shortcut cannot be used.",
   shortcut_need_mod: "Add at least Ctrl, Alt, or Command.",
   shortcut_conflict: "That combination is already used to release capture. Pick another.",

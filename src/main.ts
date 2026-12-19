@@ -1,3 +1,4 @@
+import { getVersion } from "@tauri-apps/api/app";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import {
@@ -40,6 +41,7 @@ const shortcutValueEl = document.querySelector<HTMLElement>("#shortcut-value");
 const shortcutStatusEl = document.querySelector<HTMLElement>("#shortcut-status");
 const shortcutChangeBtn = document.querySelector<HTMLButtonElement>("#shortcut-change");
 const shortcutResetBtn = document.querySelector<HTMLButtonElement>("#shortcut-reset");
+const versionEl = document.querySelector<HTMLElement>("#app-version");
 
 let fullscreen = false;
 let capture = false;
@@ -182,6 +184,25 @@ function inTauri() {
   return "__TAURI_INTERNALS__" in window;
 }
 
+function renderVersion(version: string) {
+  if (!versionEl) return;
+  const trimmed = version.trim();
+  versionEl.hidden = !trimmed;
+  versionEl.textContent = trimmed ? `v${trimmed.replace(/^v/i, "")}` : "";
+}
+
+async function loadVersion() {
+  if (inTauri()) {
+    try {
+      renderVersion(await getVersion());
+      return;
+    } catch {
+      /* Fall through to the frontend package version. */
+    }
+  }
+  renderVersion(__APP_VERSION__);
+}
+
 async function registerChord(next: Chord) {
   const problem = validateChord(next);
   if (problem) throw new Error(`i18n:${problem}`);
@@ -245,6 +266,7 @@ async function stopRecording(restore: boolean) {
 window.addEventListener("DOMContentLoaded", () => {
   refreshUi();
   renderRecent();
+  void loadVersion();
 
   void invoke<string>("release_chord")
     .then((hint) => {

@@ -152,6 +152,26 @@ fn toggle_now(app: &AppHandle) {
     }
 }
 
+#[cfg_attr(target_os = "macos", allow(dead_code))]
+pub fn matches_web(code: &str, modifiers: u8) -> bool {
+    use crate::input::{MOD_ALT, MOD_CTRL, MOD_META, MOD_SHIFT};
+    let Ok(parsed) = tauri_plugin_global_shortcut::Shortcut::from_str(&current_accelerator()) else {
+        return false;
+    };
+    if format!("{:?}", parsed.key) != code {
+        return false;
+    }
+    let mods = parsed.mods;
+    let ctrl = modifiers & MOD_CTRL != 0;
+    let alt = modifiers & MOD_ALT != 0;
+    let shift = modifiers & MOD_SHIFT != 0;
+    let meta = modifiers & MOD_META != 0;
+    ctrl == mods.contains(tauri_plugin_global_shortcut::Modifiers::CONTROL)
+        && alt == mods.contains(tauri_plugin_global_shortcut::Modifiers::ALT)
+        && shift == mods.contains(tauri_plugin_global_shortcut::Modifiers::SHIFT)
+        && meta == mods.contains(tauri_plugin_global_shortcut::Modifiers::SUPER)
+}
+
 #[cfg(target_os = "macos")]
 pub fn matches_macos(keycode: u16, flags: u64) -> bool {
     let Ok(parsed) = tauri_plugin_global_shortcut::Shortcut::from_str(&current_accelerator()) else {
@@ -301,5 +321,24 @@ mod tests {
     #[test]
     fn rejects_unmodified_key() {
         assert!(validate_accelerator("F8").is_err());
+    }
+}
+
+#[cfg(test)]
+mod steal_tests {
+    use crate::input::{is_stolen_shortcut, MOD_ALT, MOD_CTRL, MOD_META};
+
+    #[test]
+    fn eats_ime_and_browser_chords() {
+        assert!(is_stolen_shortcut("CapsLock", 0));
+        assert!(is_stolen_shortcut("Space", MOD_CTRL));
+        assert!(is_stolen_shortcut("Space", MOD_META));
+        assert!(is_stolen_shortcut("Lang1", 0));
+        assert!(is_stolen_shortcut("Escape", 0));
+        assert!(is_stolen_shortcut("KeyW", MOD_CTRL));
+        assert!(is_stolen_shortcut("F4", MOD_ALT));
+        assert!(is_stolen_shortcut("Tab", MOD_ALT));
+        assert!(!is_stolen_shortcut("KeyA", 0));
+        assert!(!is_stolen_shortcut("Space", 0));
     }
 }

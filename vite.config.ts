@@ -1,12 +1,18 @@
 import { defineConfig } from "vite";
 // @ts-expect-error type error without @types/node package
+import { readFileSync } from "node:fs";
+// @ts-expect-error type error without @types/node package
 import process from "node:process";
 const host = process.env.TAURI_DEV_HOST;
+const appVersion = JSON.parse(readFileSync("package.json", "utf8")).version as string;
 
 // https://vite.dev/config/
 export default defineConfig(() => ({
   // Relative asset URLs so the packaged app can load CSS/JS from the bundle.
   base: "./",
+  define: {
+    __APP_VERSION__: JSON.stringify(appVersion),
+  },
 
   // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
   //

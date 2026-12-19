@@ -191,12 +191,12 @@
           </article>
           <article class="card download-card" data-platform="windows">
             <h3>Windows</h3>
-            <p data-i18n="dlWin">Windows 安装包。按键捕获尚未完成。</p>
+            <p data-i18n="dlWin">Windows 安装包。开启捕获后拦截 Ctrl+Space、CapsLock、Ctrl+W 等快捷键。</p>
             <a class="btn download-link" data-asset="windows" href="https://github.com/niuhf0452/tailremote-desktop/releases" data-i18n="dlWinBtn">下载 Windows</a>
           </article>
           <article class="card download-card" data-platform="linux">
             <h3>Linux</h3>
-            <p data-i18n="dlLinux">WebKitGTK 的 WebRTC/HEVC 弱于 Chromium。按键捕获尚未完成。</p>
+            <p data-i18n="dlLinux">WebKitGTK 的 WebRTC/HEVC 弱于 Chromium。X11 可抓取被系统抢走的快捷键；Wayland 受合成器限制。</p>
             <a class="btn download-link" data-asset="linux" href="https://github.com/niuhf0452/tailremote-desktop/releases" data-i18n="dlLinuxBtn">下载 Linux</a>
           </article>
         </div>
@@ -207,12 +207,12 @@
 
       <section class="section wrap">
         <p class="eyebrow" data-i18n="statusEyebrow">进度</p>
-        <h2 data-i18n="statusTitle">能连上，捕获还在补齐。</h2>
+        <h2 data-i18n="statusTitle">三端按键捕获已接上，指针锁定还在后面。</h2>
         <ul class="status-list">
           <li data-state="done" data-i18n="statusConnect">连接界面、会话窗口、系统全屏</li>
           <li data-state="done" data-i18n="statusMac">macOS 按键捕获与输入法锁定</li>
-          <li data-state="todo" data-i18n="statusWin">Windows 按键捕获</li>
-          <li data-state="todo" data-i18n="statusLinux">Linux 按键捕获</li>
+          <li data-state="done" data-i18n="statusWin">Windows 按键捕获</li>
+          <li data-state="done" data-i18n="statusLinux">Linux 按键捕获</li>
           <li data-state="todo" data-i18n="statusPointer">指针锁定 / 独占光标</li>
         </ul>
       </section>

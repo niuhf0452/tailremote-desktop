@@ -2760,12 +2760,15 @@ version = "0.1.0"
 dependencies = [
  "core-foundation",
  "core-graphics",
+ "gtk",
  "serde",
  "serde_json",
  "tauri",
  "tauri-build",
  "tauri-plugin-global-shortcut",
  "url",
+ "windows-sys 0.59.0",
+ "x11rb",
 ]
 
 [[package]]

@@ -3,8 +3,10 @@
 # 1. WKWebView honors NSAppTransportSecurity (LAN http://)
 # 2. Accessibility TCC attaches to this bundle, not Cursor/cargo
 #
-# Must copy + ad-hoc sign (not `ln`). A hardlink keeps the cargo binary's
+# Must copy + sign (not `ln`). A hardlink keeps the cargo binary's
 # identity, so macOS keeps prompting even after the user granted access.
+# The designated requirement is pinned to the bundle id so rebuilds keep
+# the Accessibility grant.
 set -euo pipefail
 
 bin="${1:?missing binary}"
@@ -60,8 +62,9 @@ EOF
 cp -f "$bin" "$macos_dir/tailremote-desktop"
 chmod +x "$macos_dir/tailremote-desktop"
 
-# Ad-hoc sign with a stable bundle id so TCC can match this app across launches.
-codesign --force --sign - --identifier com.tailremote.desktop "$macos_dir/tailremote-desktop" >/dev/null 2>&1 || true
-codesign --force --sign - --identifier com.tailremote.desktop "$app" >/dev/null 2>&1 || true
+# Ad-hoc sign with a stable designated requirement so TCC survives rebuilds.
+req='=designated => identifier "com.tailremote.desktop"'
+codesign --force --sign - --identifier com.tailremote.desktop -r "$req" "$macos_dir/tailremote-desktop" >/dev/null 2>&1 || true
+codesign --force --sign - --identifier com.tailremote.desktop -r "$req" "$app" >/dev/null 2>&1 || true
 
 exec "$macos_dir/tailremote-desktop" "$@"

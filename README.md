@@ -17,7 +17,7 @@ This app is a thin native shell: system WebView for the existing viewer (WebRTC 
 | Language | Rust | Fast, small, real OS APIs |
 | Shell | [Tauri 2](https://tauri.app) / wry | WKWebView, WebView2, WebKitGTK — no bundled Chrome |
 | Video / UI | Host web viewer at `http://<lan>:7444/?token=` | Do not reimplement TailRTC |
-| Input | Native hooks (in progress) | Keys must be consumed *before* the WebView and IME |
+| Input | Native hooks | Keys must be consumed *before* the WebView and IME |
 
 Not Electron. Not CEF. Installer stays small because the browser engine is already on the OS.
 
@@ -29,8 +29,8 @@ LAN Direct Network is **plain HTTP** on port **7444** (token in the URL). Media 
 - [x] Native (OS) fullscreen on the session window
 - [x] JS bridge so captured keys can be injected into the host viewer
 - [x] macOS CGEvent tap + Latin input-source lock (Ctrl+Space / CapsLock / 英数かな)
-- [ ] Windows `WH_KEYBOARD_LL` + IME detach
-- [ ] Linux shortcuts-inhibit / XGrabKeyboard
+- [x] Windows `WH_KEYBOARD_LL` + IME detach
+- [x] Linux XGrabKey (X11) + GTK key filter (Wayland: window-visible keys only)
 - [ ] Pointer lock / exclusive cursor
 
 Local release chord (never forwarded): **Ctrl+Alt+Backspace**.
@@ -48,7 +48,7 @@ npm install
 npm run tauri dev
 ```
 
-`tauri dev` is for UI iteration only. Do not use the debug `.app` to test Accessibility / IME capture — macOS treats that binary as a different app on every rebuild.
+`tauri dev` is for UI iteration only. Prefer a packaged `.app` when testing Accessibility / IME capture.
 
 ## Package locally
 
@@ -58,7 +58,11 @@ npm run tauri build
 
 macOS output: `src-tauri/target/release/bundle/macos/TailRemote Desktop.app`
 
-Open the `.app`, connect to the host, then grant **TailRemote Desktop** under System Settings → Privacy & Security → Accessibility. Quit and reopen once after granting.
+The macOS build is then re-signed so the designated requirement stays stable across versions. If a **Developer ID Application** identity or `APPLE_SIGNING_IDENTITY` is available, that certificate is used. Otherwise the app is ad-hoc signed with `identifier "com.tailremote.desktop"`. Either way, Accessibility grants survive later upgrades of the same signing identity.
+
+Open the `.app`, connect to the host, then grant **TailRemote Desktop** under System Settings → Privacy & Security → Accessibility. Quit and reopen once after granting. The first install of a newly signed build needs that grant once more; later upgrades of the same identity do not.
+
+To ship with Apple notarization, create a Developer ID Application certificate and add the usual Tauri secrets to GitHub Actions: `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, plus notarization credentials (`APPLE_ID` / `APPLE_PASSWORD` / `APPLE_TEAM_ID`, or the App Store Connect API key secrets).
 
 On the host: `tailremote direct on`, then paste the Direct Network URL into the app.
 
