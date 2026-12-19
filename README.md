@@ -1,0 +1,83 @@
+# TailRemote Desktop
+
+Native LAN viewer for [TailRemote](https://github.com/LewisOrton/tailremote).
+
+The host already serves a browser viewer. A desktop client exists because a browser cannot be a remote-control surface:
+
+1. **Fullscreen** — HTML fullscreen still has browser chrome; Escape exits it.
+2. **Shortcuts** — Cmd/Ctrl+W, Cmd+Q, refresh, find, and many others never reach the host.
+3. **IME** — switching 中/英, Hangul, or Japanese composition is handled by the *local* OS, so the remote IME never sees the keys.
+
+This app is a thin native shell: system WebView for the existing viewer (WebRTC + HEVC), plus OS-level input capture when you lock onto a session.
+
+## Stack
+
+| Layer | Choice | Why |
+| --- | --- | --- |
+| Language | Rust | Fast, small, real OS APIs |
+| Shell | [Tauri 2](https://tauri.app) / wry | WKWebView, WebView2, WebKitGTK — no bundled Chrome |
+| Video / UI | Host web viewer at `http://<lan>:7444/?token=` | Do not reimplement TailRTC |
+| Input | Native hooks (in progress) | Keys must be consumed *before* the WebView and IME |
+
+Not Electron. Not CEF. Installer stays small because the browser engine is already on the OS.
+
+LAN Direct Network is **plain HTTP** on port **7444** (token in the URL). Media still uses DTLS-SRTP. This client does not talk Tailscale yet.
+
+## Status
+
+- [x] Connect UI, URL normalize, session window
+- [x] Native (OS) fullscreen on the session window
+- [x] JS bridge so captured keys can be injected into the host viewer
+- [x] macOS CGEvent tap + Latin input-source lock (Ctrl+Space / CapsLock / 英数かな)
+- [ ] Windows `WH_KEYBOARD_LL` + IME detach
+- [ ] Linux shortcuts-inhibit / XGrabKeyboard
+- [ ] Pointer lock / exclusive cursor
+
+Local release chord (never forwarded): **Ctrl+Alt+Backspace**.
+
+### Linux WebRTC
+
+WebKitGTK’s WebRTC/HEVC path is weaker than Chromium. Hardware HEVC depends on GStreamer plugins. If a session fails to decode on Linux, that is a WebKitGTK limit, not a TailRemote host bug.
+
+## Develop
+
+Needs Rust, Node, and the [Tauri 2 platform deps](https://v2.tauri.app/start/prerequisites/).
+
+```bash
+npm install
+npm run tauri dev
+```
+
+`tauri dev` is for UI iteration only. Do not use the debug `.app` to test Accessibility / IME capture — macOS treats that binary as a different app on every rebuild.
+
+## Package locally
+
+```bash
+npm run tauri build
+```
+
+macOS output: `src-tauri/target/release/bundle/macos/TailRemote Desktop.app`
+
+Open the `.app`, connect to the host, then grant **TailRemote Desktop** under System Settings → Privacy & Security → Accessibility. Quit and reopen once after granting.
+
+On the host: `tailremote direct on`, then paste the Direct Network URL into the app.
+
+## Release
+
+One command from a clean `main`:
+
+```bash
+npm run release              # 0.1.0 → 0.1.1
+npm run release -- minor
+npm run release -- major
+npm run release -- 0.2.0     # exact
+npm run release -- current   # first publish of the version already in the files
+```
+
+That bumps `package.json`, `src-tauri/Cargo.toml`, and `src-tauri/tauri.conf.json`, commits, tags `vX.Y.Z`, and pushes. GitHub Actions then builds macOS (Apple Silicon + Intel), Linux, and Windows, and attaches the installers to the GitHub Release.
+
+CI runs typecheck and `cargo test` on every pull request and push to `main`.
+
+## License
+
+Independent viewer. It loads the host’s web UI over the network and does not vendor TailRemote source. TailRemote itself is AGPL-3.0.

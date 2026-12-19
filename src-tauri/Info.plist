@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key>
+  <string>com.tailremote.desktop</string>
+  <key>CFBundleName</key>
+  <string>TailRemote Desktop</string>
+  <key>CFBundleDisplayName</key>
+  <string>TailRemote Desktop</string>
+  <key>NSAppTransportSecurity</key>
+  <dict>
+    <key>NSAllowsArbitraryLoads</key>
+    <true/>
+    <key>NSAllowsArbitraryLoadsInWebContent</key>
+    <true/>
+    <key>NSAllowsLocalNetworking</key>
+    <true/>
+  </dict>
+  <key>NSCameraUsageDescription</key>
+  <string>TailRemote may request camera access for the remote session.</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>TailRemote may request microphone access for the remote session.</string>
+  <key>NSAccessibilityUsageDescription</key>
+  <string>TailRemote Desktop intercepts IME shortcuts (Ctrl+Space, CapsLock) so they reach the remote host instead of this Mac.</string>
+</dict>
+</plist>

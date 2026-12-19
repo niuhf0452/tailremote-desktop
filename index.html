@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TailRemote Desktop</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="module" src="/src/main.ts" defer></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="hero">
+        <p class="eyebrow">局域网控制端</p>
+        <h1>TailRemote Desktop</h1>
+        <p class="lede">
+          系统 WebView，不内嵌 Chrome。全屏、快捷键和输入法发给被控端，而不是这台电脑。
+        </p>
+      </header>
+
+      <form id="connect-form" class="card">
+        <label>
+          URL
+          <input
+            id="address"
+            name="address"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="http://192.168.1.20:7444/?token=…"
+            required
+          />
+        </label>
+        <p id="preview" class="preview" hidden></p>
+        <p id="error" class="error" role="alert" hidden></p>
+        <div class="actions">
+          <button type="submit" id="connect">连接</button>
+        </div>
+        <p class="hint">
+          粘贴被控端 Direct Network 链接。默认端口 <code>7444</code>。
+        </p>
+      </form>
+
+      <section class="card session" hidden>
+        <h2>当前会话</h2>
+        <p id="session-url" class="mono"></p>
+        <p class="hint">
+          退出输入捕获：<span id="release-hint">Ctrl+Alt+Backspace</span>
+        </p>
+        <div class="actions">
+          <button type="button" id="fullscreen">系统全屏</button>
+          <button type="button" id="capture" class="ghost">启用按键捕获</button>
+          <button type="button" id="disconnect" class="ghost">断开</button>
+        </div>
+        <p id="session-status" class="status"></p>
+      </section>
+
+      <section id="recent-wrap" class="recent" hidden>
+        <h2>最近连接</h2>
+        <ul id="recent"></ul>
+      </section>
+    </main>
+  </body>
+</html>
