@@ -58,7 +58,7 @@ unsafe extern "C" {
 }
 
 const FN: u16 = 0x3F;
-const AX_ERROR: &str = "Accessibility permission is required to intercept IME shortcuts. In System Settings → Privacy & Security → Accessibility, allow TailRemote Desktop, then fully quit and reopen the app.";
+const AX_ERROR: &str = "i18n:ax_permission";
 
 static SESSION_FOCUSED: AtomicBool = AtomicBool::new(false);
 static AX_PROMPTED: AtomicBool = AtomicBool::new(false);
@@ -233,6 +233,13 @@ fn handle_event(app: &AppHandle, etype: CGEventType, event: &CGEvent) -> Callbac
     let keycode = event.get_integer_value_field(EventField::KEYBOARD_EVENT_KEYCODE) as u16;
     let flags = event.get_flags();
     let repeat = event.get_integer_value_field(EventField::KEYBOARD_EVENT_AUTOREPEAT) != 0;
+
+    if crate::shortcut::matches_macos(keycode, flags.bits()) {
+        if matches!(etype, CGEventType::KeyDown) && !repeat {
+            crate::shortcut::request_toggle(app);
+        }
+        return CallbackResult::Drop;
+    }
 
     if keycode == FN {
         return CallbackResult::Drop;

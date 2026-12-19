@@ -8,7 +8,7 @@ pub fn enable(_app: &tauri::AppHandle) -> Result<(), String> {
     // TODO: SetWindowsHookExW(WH_KEYBOARD_LL, ...)
     // TODO: map VK_* / scan codes to KeyboardEvent.code
     // TODO: ImmAssociateContext(session_hwnd, null) while captured
-    Err("Windows keyboard capture is not implemented yet".into())
+    Err("i18n:capture_windows".into())
 }
 
 pub fn disable() {}

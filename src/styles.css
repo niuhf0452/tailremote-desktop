@@ -47,6 +47,54 @@ body {
   margin-bottom: 28px;
 }
 
+.topbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lang {
+  position: relative;
+  flex: none;
+}
+
+.lang-btn {
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.lang-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 5;
+  min-width: 148px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.lang-menu button {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: var(--text);
+  padding: 8px 10px;
+  font-weight: 500;
+}
+
+.lang-menu button[aria-selected="true"] {
+  color: var(--accent);
+}
+
+.lang-menu button:hover {
+  background: #22252c;
+}
+
 .eyebrow {
   margin: 0 0 8px;
   color: var(--accent);
@@ -89,9 +137,37 @@ h2 {
 }
 
 .card + .session,
+.card + .settings,
 .card + .recent,
-.session + .recent {
+.session + .settings,
+.session + .recent,
+.settings + .recent {
   margin-top: 16px;
+}
+
+.settings h2 {
+  margin-bottom: 8px;
+}
+
+.shortcut-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+kbd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  color: var(--text);
+  background: #101114;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 8px;
 }
 
 label {
@@ -191,6 +267,24 @@ code {
 }
 
 .recent button.link:hover {
+  color: var(--accent);
+}
+
+.meta {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.meta a {
+  color: var(--muted);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.meta a:hover,
+.meta a:focus-visible {
   color: var(--accent);
 }
 

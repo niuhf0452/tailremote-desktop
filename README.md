@@ -78,6 +78,29 @@ That bumps `package.json`, `src-tauri/Cargo.toml`, and `src-tauri/tauri.conf.jso
 
 CI runs typecheck and `cargo test` on every pull request and push to `main`.
 
+## Website
+
+The product site lives in [`site/`](site/). It is a static page hosted on Cloudflare Workers static assets, which is free: asset requests are unlimited, and this site does not run Worker script logic.
+
+No CI/CD. Publish from this machine with one command:
+
+```bash
+npm run site:deploy
+```
+
+The first run opens a browser if Wrangler is not signed in to Cloudflare. After that, the same command uploads `site/` and prints the `*.workers.dev` URL.
+
+Local preview:
+
+```bash
+npm run site:preview
+```
+
+Then open http://127.0.0.1:8787.
+
 ## License
+
+
+TailRemote Desktop is licensed under the [MIT License](LICENSE). Third-party components and their licenses are listed in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). After changing npm or Cargo dependencies, run `npm run licenses` to refresh that document.
 
 Independent viewer. It loads the host’s web UI over the network and does not vendor TailRemote source. TailRemote itself is AGPL-3.0.

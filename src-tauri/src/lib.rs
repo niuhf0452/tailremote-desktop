@@ -1,6 +1,7 @@
 mod input;
 mod lan;
 mod session;
+mod shortcut;
 
 use std::sync::Mutex;
 
@@ -47,15 +48,67 @@ fn release_chord() -> &'static str {
     input::RELEASE_HINT
 }
 
+#[tauri::command]
+fn set_capture_shortcut(app: tauri::AppHandle, shortcut: String) -> Result<String, String> {
+    shortcut::set_accelerator(&app, &shortcut)
+}
+
+#[tauri::command]
+fn pause_capture_shortcut(app: tauri::AppHandle) {
+    shortcut::pause(&app);
+}
+
+#[tauri::command]
+fn resume_capture_shortcut(app: tauri::AppHandle) -> Result<(), String> {
+    shortcut::resume(&app)
+}
+
+const REPO_URL: &str = "https://github.com/niuhf0452/tailremote-desktop";
+
+#[tauri::command]
+fn open_repo() -> Result<(), String> {
+    open_url(REPO_URL)
+}
+
+fn open_url(url: &str) -> Result<(), String> {
+    #[cfg(target_os = "macos")]
+    let mut command = {
+        let mut command = std::process::Command::new("open");
+        command.arg(url);
+        command
+    };
+    #[cfg(target_os = "windows")]
+    let mut command = {
+        let mut command = std::process::Command::new("cmd");
+        command.args(["/C", "start", "", url]);
+        command
+    };
+    #[cfg(target_os = "linux")]
+    let mut command = {
+        let mut command = std::process::Command::new("xdg-open");
+        command.arg(url);
+        command
+    };
+    let status = command
+        .status()
+        .map_err(|_| "i18n:open_repo_failed".to_string())?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err("i18n:open_repo_failed".into())
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .manage(Mutex::new(SessionState::default()))
         .setup(|app| {
+            shortcut::register_default(app.handle())
+                .map_err(|err| -> Box<dyn std::error::Error> { err.into() })?;
             #[cfg(debug_assertions)]
             warn_if_dev_frontend_down(app.handle());
-            #[cfg(not(debug_assertions))]
-            let _ = app;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -65,6 +118,10 @@ pub fn run() {
             set_session_fullscreen,
             set_input_capture,
             release_chord,
+            set_capture_shortcut,
+            pause_capture_shortcut,
+            resume_capture_shortcut,
+            open_repo,
         ])
         .on_window_event(|window, event| {
             if window.label() != SESSION_LABEL {
@@ -81,6 +138,8 @@ pub fn run() {
                             session.capture.disable();
                         }
                     }
+                    use tauri::Emitter;
+                    let _ = window.app_handle().emit("capture-changed", false);
                 }
                 _ => {}
             }

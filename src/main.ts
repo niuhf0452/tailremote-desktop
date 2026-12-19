@@ -1,4 +1,24 @@
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
+import {
+  applyDom,
+  langPref,
+  refreshSystemLang,
+  setPref,
+  t,
+  translateError,
+  type LangPref,
+} from "./i18n";
+import {
+  DEFAULT_CHORD,
+  accelerator,
+  chordFromEvent,
+  formatChord,
+  loadChord,
+  saveChord,
+  validateChord,
+  type Chord,
+} from "./shortcut";
 
 const RECENT_KEY = "tailremote.recent";
 const MAX_RECENT = 8;
@@ -13,9 +33,20 @@ const sessionStatusEl = document.querySelector<HTMLElement>("#session-status");
 const recentWrap = document.querySelector<HTMLElement>("#recent-wrap");
 const recentEl = document.querySelector<HTMLUListElement>("#recent");
 const releaseHintEl = document.querySelector<HTMLElement>("#release-hint");
+const toggleHintEl = document.querySelector<HTMLElement>("#toggle-hint");
+const langBtn = document.querySelector<HTMLButtonElement>("#lang-btn");
+const langMenu = document.querySelector<HTMLElement>("#lang-menu");
+const shortcutValueEl = document.querySelector<HTMLElement>("#shortcut-value");
+const shortcutStatusEl = document.querySelector<HTMLElement>("#shortcut-status");
+const shortcutChangeBtn = document.querySelector<HTMLButtonElement>("#shortcut-change");
+const shortcutResetBtn = document.querySelector<HTMLButtonElement>("#shortcut-reset");
 
 let fullscreen = false;
 let capture = false;
+let sessionOpen = false;
+let lastCaptureError: string | null = null;
+let chord = loadChord();
+let recording = false;
 
 function setError(message: string | null) {
   if (!errorEl) return;
@@ -76,7 +107,7 @@ async function refreshPreview() {
     setError(null);
   } catch (err) {
     previewEl.hidden = true;
-    setError(String(err));
+    setError(translateError(err));
   }
 }
 
@@ -86,16 +117,82 @@ function captureButton() {
 
 function setCaptureUi(enabled: boolean, error?: string) {
   capture = enabled;
+  lastCaptureError = error ?? null;
   const button = captureButton();
-  if (button) button.textContent = enabled ? "关闭按键捕获" : "启用按键捕获";
+  if (button) button.textContent = enabled ? t("captureOff") : t("captureOn");
   if (!sessionStatusEl) return;
   if (error) {
     sessionStatusEl.textContent = error;
     return;
   }
+  if (!sessionOpen) {
+    sessionStatusEl.textContent = "";
+    return;
+  }
   sessionStatusEl.textContent = enabled
-    ? `已拦截本机输入法快捷键（Ctrl+Space、CapsLock 等）并发送到被控端。本地退出：${releaseHintEl?.textContent ?? "Ctrl+Alt+Backspace"}`
-    : "按键捕获未开启。会话窗口在前台时才会拦截输入法快捷键。";
+    ? t("captureActive", {
+        release: releaseHintEl?.textContent ?? "Ctrl+Alt+Backspace",
+        toggle: formatChord(chord),
+      })
+    : t("captureIdle");
+}
+
+function renderShortcut() {
+  const label = formatChord(chord);
+  if (shortcutValueEl) shortcutValueEl.textContent = label;
+  if (toggleHintEl) toggleHintEl.textContent = label;
+}
+
+function setShortcutStatus(message: string | null) {
+  if (!shortcutStatusEl) return;
+  shortcutStatusEl.hidden = !message;
+  shortcutStatusEl.textContent = message ?? "";
+}
+
+function renderLangButton() {
+  if (!langBtn) return;
+  const pref = langPref();
+  langBtn.textContent =
+    pref === "system" ? t("langSystem") : pref === "zh" ? t("langZh") : t("langEn");
+  langMenu?.querySelectorAll<HTMLButtonElement>("[data-lang]").forEach((button) => {
+    button.setAttribute("aria-selected", String(button.dataset.lang === pref));
+  });
+}
+
+function refreshUi() {
+  applyDom();
+  renderLangButton();
+  renderShortcut();
+  if (recording) {
+    if (shortcutChangeBtn) shortcutChangeBtn.textContent = t("shortcutRecording");
+    setShortcutStatus(t("shortcutRecording"));
+  } else if (shortcutChangeBtn) {
+    shortcutChangeBtn.textContent = t("shortcutChange");
+  }
+  if (sessionOpen) {
+    setCaptureUi(capture, lastCaptureError ?? undefined);
+  } else {
+    const button = captureButton();
+    if (button) button.textContent = t("captureOn");
+  }
+  if (addressEl?.value.trim()) void refreshPreview();
+}
+
+function inTauri() {
+  return "__TAURI_INTERNALS__" in window;
+}
+
+async function registerChord(next: Chord) {
+  const problem = validateChord(next);
+  if (problem) throw new Error(`i18n:${problem}`);
+  if (!inTauri()) return;
+  try {
+    await invoke("set_capture_shortcut", { shortcut: accelerator(next) });
+  } catch (err) {
+    const raw = String(err);
+    if (raw.includes("i18n:")) throw err;
+    throw new Error("i18n:shortcut_register");
+  }
 }
 
 async function enableCapture() {
@@ -103,16 +200,16 @@ async function enableCapture() {
     const enabled = await invoke<boolean>("set_input_capture", { enabled: true });
     setCaptureUi(enabled);
   } catch (err) {
-    setCaptureUi(false, String(err));
+    setCaptureUi(false, translateError(err));
   }
 }
 
 function showSession(url: string) {
   if (!sessionCard || !sessionUrlEl) return;
+  sessionOpen = true;
   sessionCard.hidden = false;
   sessionUrlEl.textContent = url;
-  sessionStatusEl &&
-    (sessionStatusEl.textContent = "会话窗口已打开，正在加载被控端网站。");
+  sessionStatusEl && (sessionStatusEl.textContent = t("sessionOpening"));
 }
 
 async function connect(address: string) {
@@ -125,8 +222,30 @@ async function connect(address: string) {
   await enableCapture();
 }
 
+function closeLangMenu() {
+  if (!langMenu || !langBtn) return;
+  langMenu.hidden = true;
+  langBtn.setAttribute("aria-expanded", "false");
+}
+
+async function stopRecording(restore: boolean) {
+  recording = false;
+  if (shortcutChangeBtn) shortcutChangeBtn.textContent = t("shortcutChange");
+  setShortcutStatus(null);
+  if (restore) {
+    if (!inTauri()) return;
+    try {
+      await invoke("resume_capture_shortcut");
+    } catch {
+      /* Ignore resume failures after cancel. */
+    }
+  }
+}
+
 window.addEventListener("DOMContentLoaded", () => {
+  refreshUi();
   renderRecent();
+
   void invoke<string>("release_chord")
     .then((hint) => {
       if (releaseHintEl) releaseHintEl.textContent = hint;
@@ -135,13 +254,57 @@ window.addEventListener("DOMContentLoaded", () => {
       /* Vite in a normal browser has no Tauri IPC. */
     });
 
+  void registerChord(chord).catch(() => {
+    /* Browser preview or first-run register failure; keep showing the saved chord. */
+  });
+
+  void listen<boolean>("capture-changed", (event) => {
+    setCaptureUi(event.payload);
+  }).catch(() => {});
+
+  void listen<string>("capture-error", (event) => {
+    setCaptureUi(false, translateError(event.payload));
+  }).catch(() => {});
+
+  window.addEventListener("languagechange", () => {
+    refreshSystemLang();
+    refreshUi();
+  });
+
+  langBtn?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    if (!langMenu) return;
+    const open = langMenu.hidden;
+    langMenu.hidden = !open;
+    langBtn.setAttribute("aria-expanded", String(open));
+  });
+
+  langMenu?.querySelectorAll<HTMLButtonElement>("[data-lang]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const pref = button.dataset.lang as LangPref;
+      setPref(pref);
+      refreshUi();
+      closeLangMenu();
+    });
+  });
+
+  document.addEventListener("click", () => closeLangMenu());
+
+  document.querySelector("#repo-link")?.addEventListener("click", (event) => {
+    if (!inTauri()) return;
+    event.preventDefault();
+    void invoke("open_repo").catch((err) => {
+      setError(translateError(err));
+    });
+  });
+
   addressEl?.addEventListener("input", () => void refreshPreview());
 
   formEl?.addEventListener("submit", (event) => {
     event.preventDefault();
     if (!addressEl) return;
     void connect(addressEl.value).catch((err) => {
-      setError(String(err));
+      setError(translateError(err));
     });
   });
 
@@ -150,7 +313,7 @@ window.addEventListener("DOMContentLoaded", () => {
     void invoke("set_session_fullscreen", { enabled: fullscreen }).catch(
       (err) => {
         fullscreen = !fullscreen;
-        setError(String(err));
+        setError(translateError(err));
       },
     );
   });
@@ -160,15 +323,90 @@ window.addEventListener("DOMContentLoaded", () => {
     void invoke<boolean>("set_input_capture", { enabled: next })
       .then((enabled) => setCaptureUi(enabled))
       .catch((err) => {
-        if (next) setCaptureUi(false, String(err));
-        else setError(String(err));
+        if (next) setCaptureUi(false, translateError(err));
+        else setError(translateError(err));
       });
   });
 
   document.querySelector("#disconnect")?.addEventListener("click", () => {
     void invoke("close_session");
     if (sessionCard) sessionCard.hidden = true;
+    sessionOpen = false;
     fullscreen = false;
     setCaptureUi(false);
   });
+
+  shortcutChangeBtn?.addEventListener("click", () => {
+    if (recording) {
+      void stopRecording(true);
+      return;
+    }
+    recording = true;
+    shortcutChangeBtn.textContent = t("shortcutRecording");
+    setShortcutStatus(t("shortcutRecording"));
+    if (inTauri()) void invoke("pause_capture_shortcut").catch(() => {});
+  });
+
+  shortcutResetBtn?.addEventListener("click", () => {
+    void (async () => {
+      if (recording) await stopRecording(false);
+      try {
+        await registerChord(DEFAULT_CHORD);
+        chord = { ...DEFAULT_CHORD };
+        saveChord(chord);
+        renderShortcut();
+        setShortcutStatus(null);
+        if (sessionOpen) setCaptureUi(capture, lastCaptureError ?? undefined);
+      } catch (err) {
+        setShortcutStatus(translateError(err));
+        try {
+          await registerChord(chord);
+        } catch {
+          /* keep previous */
+        }
+      }
+    })();
+  });
+
+  window.addEventListener(
+    "keydown",
+    (event) => {
+      if (!recording) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.code === "Escape") {
+        void stopRecording(true);
+        return;
+      }
+      const next = chordFromEvent(event);
+      if (!next) return;
+      const problem = validateChord(next);
+      if (problem) {
+        setShortcutStatus(t(problem));
+        return;
+      }
+      void (async () => {
+        try {
+          await registerChord(next);
+          chord = next;
+          saveChord(chord);
+          recording = false;
+          if (shortcutChangeBtn) shortcutChangeBtn.textContent = t("shortcutChange");
+          setShortcutStatus(null);
+          renderShortcut();
+          if (sessionOpen) setCaptureUi(capture, lastCaptureError ?? undefined);
+        } catch (err) {
+          setShortcutStatus(translateError(err));
+          if (inTauri()) {
+            try {
+              await invoke("resume_capture_shortcut");
+            } catch {
+              /* keep recording so the user can try another chord */
+            }
+          }
+        }
+      })();
+    },
+    true,
+  );
 });

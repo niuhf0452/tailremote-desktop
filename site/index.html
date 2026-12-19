@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TailRemote Desktop</title>
+    <meta
+      name="description"
+      content="TailRemote 的原生局域网控制端。系统全屏、快捷键直达被控端、输入法跟手。"
+    />
+    <meta property="og:title" content="TailRemote Desktop" />
+    <meta
+      property="og:description"
+      content="Native LAN viewer for TailRemote. Fullscreen, shortcuts, and IME that stay with you."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="./assets/favicon-32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main" data-i18n="skip">跳到正文</a>
+
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href="#top">
+          <img src="./assets/icon.png" width="28" height="28" alt="" />
+          <span>TailRemote Desktop</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#why" data-i18n="navWhy">为什么需要</a>
+          <a href="#start" data-i18n="navStart">开始使用</a>
+          <a href="#download" data-i18n="navDownload">下载</a>
+        </nav>
+        <div class="nav-actions">
+          <div class="lang">
+            <button
+              type="button"
+              id="lang-btn"
+              class="ghost lang-btn"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              data-i18n-aria="lang"
+            >
+              语言
+            </button>
+            <ul id="lang-menu" class="lang-menu" role="listbox" hidden>
+              <li>
+                <button type="button" data-lang="system" data-i18n="langSystem">跟随系统</button>
+              </li>
+              <li>
+                <button type="button" data-lang="zh" data-i18n="langZh">中文</button>
+              </li>
+              <li>
+                <button type="button" data-lang="en" data-i18n="langEn">English</button>
+              </li>
+            </ul>
+          </div>
+          <a class="btn" href="#download" data-i18n="navDownload">下载</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero wrap" id="top">
+        <div class="hero-copy">
+          <p class="eyebrow" data-i18n="eyebrow">局域网控制端</p>
+          <h1 data-i18n="heroTitle">就像坐在那台电脑前面。</h1>
+          <p class="lede" data-i18n="heroLede">
+            TailRemote 已经能在浏览器里看画面。Desktop 把同一条会话做成真正的远程桌面：系统全屏、快捷键不被本机吃掉、输入法跟你走。
+          </p>
+          <div class="hero-actions">
+            <a class="btn" id="hero-download" href="#download" data-i18n="download">下载</a>
+            <a
+              class="btn ghost"
+              href="https://github.com/niuhf0452/tailremote-desktop"
+              target="_blank"
+              rel="noreferrer"
+              data-i18n="source"
+              >源代码</a
+            >
+          </div>
+          <p class="hero-note" data-i18n="heroNote">免费 · MIT · macOS / Windows / Linux</p>
+        </div>
+
+        <aside class="hero-panel" aria-hidden="true">
+          <div class="window">
+            <div class="window-bar">
+              <span></span><span></span><span></span>
+              <em>TailRemote Desktop</em>
+            </div>
+            <div class="window-body">
+              <p class="window-kicker" data-i18n="eyebrow">局域网控制端</p>
+              <strong>TailRemote Desktop</strong>
+              <p data-i18n="mockLede">全屏铺开，快捷键和打字方式都跟着你过去。</p>
+              <div class="fake-input">http://192.168.1.20:7444/?token=…</div>
+              <div class="fake-btn" data-i18n="mockConnect">连接</div>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="section wrap" id="why">
+        <p class="eyebrow" data-i18n="whyEyebrow">浏览器做不到的事</p>
+        <h2 data-i18n="whyTitle">远程控制需要离开浏览器。</h2>
+        <div class="grid three">
+          <article class="card">
+            <h3 data-i18n="whyFsTitle">系统全屏</h3>
+            <p data-i18n="whyFsBody">
+              HTML 全屏仍留着浏览器边框，Esc 还会退出。Desktop 用系统全屏，画面铺满整块显示器。
+            </p>
+          </article>
+          <article class="card">
+            <h3 data-i18n="whyKeyTitle">快捷键到达被控端</h3>
+            <p data-i18n="whyKeyBody">
+              Cmd/Ctrl+W、刷新、查找等组合会被本机浏览器截走。锁定会话后，这些键发给对面。
+            </p>
+          </article>
+          <article class="card">
+            <h3 data-i18n="whyImeTitle">输入法跟手</h3>
+            <p data-i18n="whyImeBody">
+              中/英、韩文、日文组字由本机系统处理，被控端收不到。捕获开启后，输入法快捷键送到对面。
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section wrap" id="start">
+        <p class="eyebrow" data-i18n="startEyebrow">三步连上</p>
+        <h2 data-i18n="startTitle">被控端开 Direct Network，这边粘贴链接。</h2>
+        <ol class="steps">
+          <li>
+            <span>1</span>
+            <div>
+              <h3 data-i18n="step1Title">在被控端打开局域网</h3>
+              <p data-i18n="step1Body">运行 tailremote direct on，复制 Direct Network 链接。默认端口 7444。</p>
+            </div>
+          </li>
+          <li>
+            <span>2</span>
+            <div>
+              <h3 data-i18n="step2Title">在 Desktop 里连接</h3>
+              <p data-i18n="step2Body">粘贴链接。应用会打开会话窗口，加载被控端已有的网页画面。</p>
+            </div>
+          </li>
+          <li>
+            <span>3</span>
+            <div>
+              <h3 data-i18n="step3Title">锁定输入，开始操作</h3>
+              <p data-i18n="step3Body">
+                macOS 需在系统设置 → 隐私与安全性 → 辅助功能中允许 TailRemote Desktop，然后完全退出再打开。本地退出捕获：Ctrl+Alt+Backspace。
+              </p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="section wrap">
+        <p class="eyebrow" data-i18n="stackEyebrow">怎么做的</p>
+        <h2 data-i18n="stackTitle">薄壳，不重做画面。</h2>
+        <div class="grid two">
+          <article class="card">
+            <h3 data-i18n="stackNativeTitle">系统 WebView</h3>
+            <p data-i18n="stackNativeBody">
+              Tauri 2 调用 WKWebView、WebView2、WebKitGTK。不捆绑 Chrome，安装包保持很小。视频仍走被控端的 WebRTC + HEVC。
+            </p>
+          </article>
+          <article class="card">
+            <h3 data-i18n="stackLanTitle">局域网直连</h3>
+            <p data-i18n="stackLanBody">
+              Direct Network 是 7444 端口上的 HTTP，令牌在 URL 里。媒体仍用 DTLS-SRTP。当前版本还不走 Tailscale。
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section wrap" id="download">
+        <p class="eyebrow" data-i18n="dlEyebrow">安装包</p>
+        <h2 data-i18n="dlTitle">从 GitHub Releases 下载。</h2>
+        <p class="section-lede" id="release-status" data-i18n="dlPending">
+          正在读取最新版本…
+        </p>
+        <div class="grid three" id="download-grid">
+          <article class="card download-card" data-platform="macos">
+            <h3>macOS</h3>
+            <p data-i18n="dlMac">Apple Silicon 与 Intel。打开后授予辅助功能权限。</p>
+            <a class="btn download-link" data-asset="macos" href="https://github.com/niuhf0452/tailremote-desktop/releases" data-i18n="dlMacBtn">下载 macOS</a>
+          </article>
+          <article class="card download-card" data-platform="windows">
+            <h3>Windows</h3>
+            <p data-i18n="dlWin">Windows 安装包。按键捕获尚未完成。</p>
+            <a class="btn download-link" data-asset="windows" href="https://github.com/niuhf0452/tailremote-desktop/releases" data-i18n="dlWinBtn">下载 Windows</a>
+          </article>
+          <article class="card download-card" data-platform="linux">
+            <h3>Linux</h3>
+            <p data-i18n="dlLinux">WebKitGTK 的 WebRTC/HEVC 弱于 Chromium。按键捕获尚未完成。</p>
+            <a class="btn download-link" data-asset="linux" href="https://github.com/niuhf0452/tailremote-desktop/releases" data-i18n="dlLinuxBtn">下载 Linux</a>
+          </article>
+        </div>
+        <p class="fine">
+          <a id="all-releases" href="https://github.com/niuhf0452/tailremote-desktop/releases" data-i18n="dlAll">查看全部版本</a>
+        </p>
+      </section>
+
+      <section class="section wrap">
+        <p class="eyebrow" data-i18n="statusEyebrow">进度</p>
+        <h2 data-i18n="statusTitle">能连上，捕获还在补齐。</h2>
+        <ul class="status-list">
+          <li data-state="done" data-i18n="statusConnect">连接界面、会话窗口、系统全屏</li>
+          <li data-state="done" data-i18n="statusMac">macOS 按键捕获与输入法锁定</li>
+          <li data-state="todo" data-i18n="statusWin">Windows 按键捕获</li>
+          <li data-state="todo" data-i18n="statusLinux">Linux 按键捕获</li>
+          <li data-state="todo" data-i18n="statusPointer">指针锁定 / 独占光标</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="footer wrap">
+      <p data-i18n="footerNote">
+        独立查看器。通过网络加载被控端网页，不包含 TailRemote 源码。TailRemote 本身是 AGPL-3.0。
+      </p>
+      <p class="footer-links">
+        <a href="https://github.com/niuhf0452/tailremote-desktop" target="_blank" rel="noreferrer" data-i18n="source">源代码</a>
+        <a href="https://github.com/LewisOrton/tailremote" target="_blank" rel="noreferrer">TailRemote</a>
+        <a href="https://github.com/niuhf0452/tailremote-desktop/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT</a>
+        <a href="https://github.com/niuhf0452/tailremote-desktop/blob/main/THIRD_PARTY_LICENSES.md" target="_blank" rel="noreferrer" data-i18n="licenses">第三方许可</a>
+      </p>
+    </footer>
+  </body>
+</html>

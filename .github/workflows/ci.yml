@@ -48,6 +48,9 @@ jobs:
           npm ci
           npx tsc --noEmit
 
+      - name: License documents
+        run: node scripts/generate-licenses.mjs --check
+
       - name: Rust tests
         run: cargo test --manifest-path src-tauri/Cargo.toml --locked
         env:

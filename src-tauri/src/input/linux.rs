@@ -8,7 +8,7 @@
 pub fn enable(_app: &tauri::AppHandle) -> Result<(), String> {
     // TODO: Wayland KeyboardShortcutsInhibit + wl_keyboard grab
     // TODO: X11 XGrabKeyboard fallback
-    Err("Linux keyboard capture is not implemented yet".into())
+    Err("i18n:capture_linux".into())
 }
 
 pub fn disable() {}

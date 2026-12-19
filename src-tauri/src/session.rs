@@ -28,7 +28,7 @@ pub fn open_session(app: &AppHandle, url: Url) -> Result<(), String> {
     if let Some(window) = app.get_webview_window(SESSION_LABEL) {
         window
             .navigate(url)
-            .map_err(|err| format!("Could not navigate session: {err}"))?;
+            .map_err(|_| "i18n:navigate_failed".to_string())?;
         let _ = window.set_title(&title);
         let _ = window.set_focus();
         crate::input::set_session_focused(true);
@@ -48,7 +48,7 @@ pub fn open_session(app: &AppHandle, url: Url) -> Result<(), String> {
 
     builder
         .build()
-        .map_err(|err| format!("Could not open session window: {err}"))?;
+        .map_err(|_| "i18n:open_failed".to_string())?;
     crate::input::set_session_focused(true);
 
     Ok(())
@@ -68,21 +68,21 @@ pub fn close_session(app: &AppHandle) {
 pub fn set_fullscreen(app: &AppHandle, enabled: bool) -> Result<(), String> {
     let window = app
         .get_webview_window(SESSION_LABEL)
-        .ok_or_else(|| "No active session".to_string())?;
+        .ok_or_else(|| "i18n:no_session".to_string())?;
     window
         .set_fullscreen(enabled)
-        .map_err(|err| format!("Could not change fullscreen: {err}"))
+        .map_err(|_| "i18n:fullscreen_failed".to_string())
 }
 
 pub fn set_capture(app: &AppHandle, enabled: bool) -> Result<bool, String> {
     let state = app.state::<Mutex<SessionState>>();
     let mut session = state
         .lock()
-        .map_err(|_| "Session state is busy".to_string())?;
+        .map_err(|_| "i18n:session_busy".to_string())?;
 
     if enabled {
         if app.get_webview_window(SESSION_LABEL).is_none() {
-            return Err("No active session".into());
+            return Err("i18n:no_session".into());
         }
         session.capture.enable(app)?;
     } else {

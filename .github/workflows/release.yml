@@ -78,6 +78,8 @@ jobs:
           releaseBody: |
             Native LAN viewer for TailRemote.
 
+            License: MIT. Third-party notices: https://github.com/niuhf0452/tailremote-desktop/blob/main/THIRD_PARTY_LICENSES.md
+
             macOS: add **TailRemote Desktop** in System Settings → Privacy & Security → Accessibility, then quit and reopen once.
           generateReleaseNotes: true
           releaseDraft: false

@@ -7,31 +7,31 @@ const DEFAULT_LAN_PORT: u16 = 7444;
 pub fn normalize_lan_url(raw: &str) -> Result<Url, String> {
     let raw = raw.trim();
     if raw.is_empty() {
-        return Err("Paste the Direct Network URL".into());
+        return Err("i18n:empty_address".into());
     }
 
     let candidate = if raw.starts_with("http://") || raw.starts_with("https://") {
         raw.to_string()
     } else if raw.contains("://") {
-        return Err("Only http and https URLs are supported".into());
+        return Err("i18n:unsupported_scheme".into());
     } else {
         format!("http://{raw}")
     };
 
-    let mut parsed = Url::parse(&candidate).map_err(|err| format!("Invalid address: {err}"))?;
+    let mut parsed = Url::parse(&candidate).map_err(|_| "i18n:invalid_address".to_string())?;
     match parsed.scheme() {
         "http" | "https" => {}
-        other => return Err(format!("Unsupported URL scheme: {other}")),
+        _ => return Err("i18n:unsupported_scheme".into()),
     }
 
     if parsed.host_str().map(str::is_empty).unwrap_or(true) {
-        return Err("Missing host".into());
+        return Err("i18n:missing_host".into());
     }
 
     if parsed.port().is_none() && parsed.scheme() == "http" {
         parsed
             .set_port(Some(DEFAULT_LAN_PORT))
-            .map_err(|()| "Could not set port 7444".to_string())?;
+            .map_err(|()| "i18n:set_port".to_string())?;
     }
 
     Ok(parsed)
