@@ -6,7 +6,7 @@ The host already serves a browser viewer. A desktop client exists because a brow
 
 1. **Fullscreen** — HTML fullscreen still has browser chrome; Escape exits it.
 2. **Shortcuts** — Cmd/Ctrl+W, Cmd+Q, refresh, find, and many others never reach the host.
-3. **IME** — switching 中/英, Hangul, or Japanese composition is handled by the *local* OS, so the remote IME never sees the keys.
+3. **IME** — switching between Chinese and English, Hangul, or Japanese composition is handled by the *local* OS, so the remote IME never sees the keys.
 
 This app is a thin native shell: system WebView for the existing viewer (WebRTC + HEVC), plus OS-level input capture when you lock onto a session.
 
@@ -28,7 +28,7 @@ LAN Direct Network is **plain HTTP** on port **7444** (token in the URL). Media 
 - [x] Connect UI, URL normalize, session window
 - [x] Native (OS) fullscreen on the session window
 - [x] JS bridge so captured keys can be injected into the host viewer
-- [x] macOS CGEvent tap + Latin input-source lock (Ctrl+Space / CapsLock / 英数かな)
+- [x] macOS CGEvent tap + Latin input-source lock (Ctrl+Space / CapsLock)
 - [x] Windows `WH_KEYBOARD_LL` + IME detach
 - [x] Linux XGrabKey (X11) + GTK key filter (Wayland: window-visible keys only)
 - [ ] Pointer lock / exclusive cursor
@@ -61,6 +61,8 @@ macOS output: `src-tauri/target/release/bundle/macos/TailRemote Desktop.app`
 The macOS build is then re-signed so the designated requirement stays stable across versions. If a **Developer ID Application** identity or `APPLE_SIGNING_IDENTITY` is available, that certificate is used. Otherwise the app is ad-hoc signed with `identifier "com.tailremote.desktop"`. Either way, Accessibility grants survive later upgrades of the same signing identity.
 
 Open the `.app`, connect to the host, then grant **TailRemote Desktop** under System Settings → Privacy & Security → Accessibility. Quit and reopen once after granting. The first install of a newly signed build needs that grant once more; later upgrades of the same identity do not.
+
+GitHub Release builds use the same ad-hoc signature unless those Apple secrets are present. Empty `APPLE_*` values are ignored, because Tauri otherwise tries to import a blank PKCS#12 certificate and the macOS job fails.
 
 To ship with Apple notarization, create a Developer ID Application certificate and add the usual Tauri secrets to GitHub Actions: `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, plus notarization credentials (`APPLE_ID` / `APPLE_PASSWORD` / `APPLE_TEAM_ID`, or the App Store Connect API key secrets).
 

@@ -77,9 +77,13 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci
 
-      - uses: tauri-apps/tauri-action@v0
+      # Unset secrets become empty strings in Actions. Tauri treats a present
+      # APPLE_CERTIFICATE as a PKCS#12 import request, so empty values must not
+      # be exported. Without a Developer ID cert, the macOS build stays ad-hoc
+      # signed via tauri.conf.json and scripts/macos-sign.sh.
+      - name: Load Apple signing secrets
+        if: runner.os == 'macOS'
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
@@ -89,6 +93,37 @@ jobs:
           APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
           APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
           APPLE_API_KEY_PATH: ${{ secrets.APPLE_API_KEY_PATH }}
+        run: |
+          if [[ -z "${APPLE_CERTIFICATE}" ]]; then
+            echo "No APPLE_CERTIFICATE secret; using ad-hoc macOS signing."
+            exit 0
+          fi
+
+          append_secret() {
+            local name="$1"
+            local value="$2"
+            if [[ -n "$value" ]]; then
+              {
+                echo "${name}<<EOF"
+                printf '%s\n' "$value"
+                echo "EOF"
+              } >> "$GITHUB_ENV"
+            fi
+          }
+
+          append_secret APPLE_CERTIFICATE "$APPLE_CERTIFICATE"
+          append_secret APPLE_CERTIFICATE_PASSWORD "$APPLE_CERTIFICATE_PASSWORD"
+          append_secret APPLE_SIGNING_IDENTITY "$APPLE_SIGNING_IDENTITY"
+          append_secret APPLE_ID "$APPLE_ID"
+          append_secret APPLE_PASSWORD "$APPLE_PASSWORD"
+          append_secret APPLE_TEAM_ID "$APPLE_TEAM_ID"
+          append_secret APPLE_API_ISSUER "$APPLE_API_ISSUER"
+          append_secret APPLE_API_KEY "$APPLE_API_KEY"
+          append_secret APPLE_API_KEY_PATH "$APPLE_API_KEY_PATH"
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tagName: v__VERSION__
           releaseName: TailRemote Desktop v__VERSION__
