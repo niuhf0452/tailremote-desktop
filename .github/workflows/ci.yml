@@ -11,18 +11,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
-    name: check (${{ matrix.platform }})
+  frontend:
+    name: frontend
     permissions:
       contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: macos-latest
-          - platform: ubuntu-22.04
-          - platform: windows-latest
-    runs-on: ${{ matrix.platform }}
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
 
@@ -36,12 +29,7 @@ jobs:
       - uses: swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
-
-      - name: Install Linux WebKitGTK
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+          shared-key: ci-frontend
 
       - name: Frontend typecheck
         run: |
@@ -50,6 +38,41 @@ jobs:
 
       - name: License documents
         run: node scripts/generate-licenses.mjs --check
+
+  test:
+    name: test (${{ matrix.label }})
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: macos
+            platform: macos-latest
+          - label: linux-x86_64
+            platform: ubuntu-22.04
+          - label: linux-aarch64
+            platform: ubuntu-22.04-arm
+          - label: windows-x86_64
+            platform: windows-latest
+          - label: windows-aarch64
+            platform: windows-11-arm
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          shared-key: ci-${{ matrix.label }}
+
+      - name: Install Linux WebKitGTK
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
 
       - name: Rust tests
         run: cargo test --manifest-path src-tauri/Cargo.toml --locked

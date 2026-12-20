@@ -78,9 +78,9 @@ npm run release -- 0.2.0     # exact
 npm run release -- current   # first publish of the version already in the files
 ```
 
-That bumps `package.json`, `src-tauri/Cargo.toml`, and `src-tauri/tauri.conf.json`, commits, tags `vX.Y.Z`, and pushes. GitHub Actions then builds macOS (Apple Silicon + Intel), Linux, and Windows, and attaches the installers to the GitHub Release.
+That bumps `package.json`, `src-tauri/Cargo.toml`, and `src-tauri/tauri.conf.json`, commits, tags `vX.Y.Z`, and pushes. GitHub Actions then builds macOS (Apple Silicon + Intel), Linux (x86_64 + ARM64), and Windows (x64 + ARM64) in parallel, and attaches the installers to the GitHub Release.
 
-CI runs typecheck and `cargo test` on every pull request and push to `main`.
+CI runs typecheck, license checks, and `cargo test` on every pull request and push to `main`. Frontend checks run once; platform tests run in parallel on macOS, Linux x86_64/ARM64, and Windows x64/ARM64.
 
 ## Website
 

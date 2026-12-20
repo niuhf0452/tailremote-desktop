@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Same checks as .github/workflows/ci.yml (single platform).
+# Same checks as .github/workflows/ci.yml, on the current machine.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

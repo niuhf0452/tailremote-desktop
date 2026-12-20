@@ -32,12 +32,20 @@ jobs:
             platform: macos-latest
             rust_targets: x86_64-apple-darwin
             args: --target x86_64-apple-darwin
-          - label: linux
+          - label: linux-x86_64
             platform: ubuntu-22.04
             rust_targets: ""
             args: ""
-          - label: windows
+          - label: linux-aarch64
+            platform: ubuntu-22.04-arm
+            rust_targets: ""
+            args: ""
+          - label: windows-x86_64
             platform: windows-latest
+            rust_targets: ""
+            args: ""
+          - label: windows-aarch64
+            platform: windows-11-arm
             rust_targets: ""
             args: ""
     runs-on: ${{ matrix.platform }}

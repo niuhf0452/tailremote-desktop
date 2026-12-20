@@ -55,12 +55,14 @@ const zh = {
   dlReady: "最新版本 {tag}。",
   dlError: "暂时读不到 GitHub Releases，请直接打开版本页。",
   dlMac: "Apple Silicon 与 Intel。打开后授予辅助功能权限。",
-  dlWin: "Windows 安装包。开启捕获后拦截 Ctrl+Space、CapsLock、Ctrl+W 等快捷键。",
+  dlWin: "x64 与 ARM64 安装包。开启捕获后拦截 Ctrl+Space、CapsLock、Ctrl+W 等快捷键。",
   dlLinux:
-    "WebKitGTK 的 WebRTC/HEVC 弱于 Chromium。X11 可抓取被系统抢走的快捷键；Wayland 受合成器限制。",
+    "amd64 与 ARM64。WebKitGTK 的 WebRTC/HEVC 弱于 Chromium。X11 可抓取被系统抢走的快捷键；Wayland 受合成器限制。",
   dlMacBtn: "下载 macOS",
-  dlWinBtn: "下载 Windows",
-  dlLinuxBtn: "下载 Linux",
+  dlWinX64Btn: "下载 Windows x64",
+  dlWinArmBtn: "下载 Windows ARM64",
+  dlLinuxX64Btn: "下载 Linux amd64",
+  dlLinuxArmBtn: "下载 Linux ARM64",
   dlAll: "查看全部版本",
   statusEyebrow: "进度",
   statusTitle: "三端按键捕获已接上，指针锁定还在后面。",
@@ -135,12 +137,14 @@ const en = {
   dlError: "Could not read GitHub Releases. Open the releases page instead.",
   dlMac: "Apple Silicon and Intel. Grant Accessibility after first launch.",
   dlWin:
-    "Windows installer. With capture on, Ctrl+Space, CapsLock, Ctrl+W, and similar chords go to the host.",
+    "x64 and ARM64 installers. With capture on, Ctrl+Space, CapsLock, Ctrl+W, and similar chords go to the host.",
   dlLinux:
-    "WebKitGTK’s WebRTC/HEVC path is weaker than Chromium. X11 grabs stolen shortcuts; Wayland is limited by the compositor.",
+    "amd64 and ARM64. WebKitGTK’s WebRTC/HEVC path is weaker than Chromium. X11 grabs stolen shortcuts; Wayland is limited by the compositor.",
   dlMacBtn: "Download for macOS",
-  dlWinBtn: "Download for Windows",
-  dlLinuxBtn: "Download for Linux",
+  dlWinX64Btn: "Download Windows x64",
+  dlWinArmBtn: "Download Windows ARM64",
+  dlLinuxX64Btn: "Download Linux amd64",
+  dlLinuxArmBtn: "Download Linux ARM64",
   dlAll: "All releases",
   statusEyebrow: "Status",
   statusTitle: "Key capture is on all three platforms. Pointer lock is next.",
@@ -264,9 +268,22 @@ function detectPlatform() {
   return "";
 }
 
+async function detectArch() {
+  if (navigator.userAgentData?.getHighEntropyValues) {
+    try {
+      const { architecture } = await navigator.userAgentData.getHighEntropyValues(["architecture"]);
+      if (architecture === "arm") return "arm64";
+      if (architecture === "x86") return "x64";
+    } catch {
+      // Fall through to the user-agent string.
+    }
+  }
+  return /aarch64|arm64|armv8/i.test(navigator.userAgent) ? "arm64" : "x64";
+}
+
 function classifyAsset(name) {
   const lower = name.toLowerCase();
-  if (/\.(dmg|pkg)$/.test(lower) || /macos|darwin|apple|aarch64|x64.*mac|mac.*x64/.test(lower)) {
+  if (/\.(dmg|pkg)$/.test(lower) || /macos|darwin|\.app\.tar/.test(lower)) {
     return "macos";
   }
   if (/\.(msi|exe)$/.test(lower) || /windows|win64|nsis/.test(lower)) return "windows";
@@ -274,14 +291,48 @@ function classifyAsset(name) {
   return "";
 }
 
+function assetArch(name) {
+  const lower = name.toLowerCase();
+  if (/arm64|aarch64/.test(lower)) return "arm64";
+  if (/x64|x86_64|amd64|win64/.test(lower)) return "x64";
+  return "";
+}
+
+function assetRank(name) {
+  const lower = name.toLowerCase();
+  if (lower.endsWith(".dmg") || lower.endsWith("-setup.exe") || lower.endsWith(".appimage")) return 0;
+  if (lower.endsWith(".msi") || lower.endsWith(".deb")) return 1;
+  return 2;
+}
+
 function pickAssets(assets) {
-  const picked = { macos: null, windows: null, linux: null };
-  for (const asset of assets) {
+  const picked = {
+    macos: null,
+    "windows-x64": null,
+    "windows-arm64": null,
+    "linux-x64": null,
+    "linux-arm64": null,
+  };
+  const ranked = [...assets].sort((a, b) => assetRank(a.name) - assetRank(b.name));
+  for (const asset of ranked) {
     const platform = classifyAsset(asset.name);
-    if (!platform || picked[platform]) continue;
-    picked[platform] = asset;
+    if (platform === "macos" && !picked.macos) {
+      picked.macos = asset;
+      continue;
+    }
+    const arch = assetArch(asset.name);
+    const key = platform && arch ? `${platform}-${arch}` : "";
+    if (key && key in picked && !picked[key]) picked[key] = asset;
   }
   return picked;
+}
+
+function currentAsset(picked, platform, arch) {
+  if (platform === "macos") return picked.macos;
+  if (platform === "windows" || platform === "linux") {
+    return picked[`${platform}-${arch}`] || picked[`${platform}-x64`];
+  }
+  return null;
 }
 
 async function loadRelease() {
@@ -319,7 +370,7 @@ async function loadRelease() {
       }
     });
     const hero = document.querySelector("#hero-download");
-    const current = platform && picked[platform];
+    const current = currentAsset(picked, platform, await detectArch());
     if (hero && current?.browser_download_url) {
       hero.href = current.browser_download_url;
     }
