@@ -1,0 +1,7 @@
+# Keep text files LF on every platform. Git for Windows defaults to CRLF
+# checkout, which makes the license document check fail on Windows CI.
+* text=auto eol=lf
+
+*.png binary
+*.ico binary
+*.icns binary

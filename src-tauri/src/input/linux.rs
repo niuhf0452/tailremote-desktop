@@ -13,7 +13,7 @@ use std::time::Duration;
 
 use gtk::gdk;
 use gtk::glib;
-use gtk::glib::translate::ToGlibPtr;
+use gtk::glib::prelude::*;
 use gtk::prelude::*;
 use tauri::{AppHandle, Manager};
 
@@ -92,7 +92,7 @@ fn hook_gtk(app: &AppHandle) -> Result<(), String> {
     let gtk_win = window
         .gtk_window()
         .map_err(|_| "i18n:capture_linux".to_string())?;
-    let win_ptr = gtk_win.to_glib_none().0 as usize;
+    let win_ptr = gtk_win.as_ptr() as usize;
     if HOOKED_WIN.swap(win_ptr, Ordering::Relaxed) != win_ptr {
         if let Ok(mut hooked) = HOOKED_WIDGETS.lock() {
             hooked.clear();
@@ -106,7 +106,7 @@ fn hook_gtk(app: &AppHandle) -> Result<(), String> {
 }
 
 fn hook_widget(widget: &gtk::Widget) {
-    let ptr = widget.to_glib_none().0 as usize;
+    let ptr = widget.as_ptr() as usize;
     let first = if let Ok(mut hooked) = HOOKED_WIDGETS.lock() {
         if hooked.contains(&ptr) {
             false
